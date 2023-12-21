@@ -157,7 +157,7 @@ static int init_rfkill()
 
     for (id = 0; ; id++)
     {
-        snprintf(path, sizeof(path), "/sys/class/rfkill/rfkill%d/type", id);
+        snprintf(path, sizeof(path), "/sys/class/rfkill/rfkill%d/name", id);
         fd = open(path, O_RDONLY);
         if (fd < 0)
         {
@@ -168,12 +168,28 @@ static int init_rfkill()
 
         sz = read(fd, &buf, sizeof(buf));
         close(fd);
-
-        if (sz >= 9 && memcmp(buf, "bluetooth", 9) == 0)
+        if (sz >= 10 && memcmp(buf, "bt_default", 10) == 0)
         {
-            rfkill_id = id;
-            break;
+            snprintf(path, sizeof(path), "/sys/class/rfkill/rfkill%d/type", id);
+            fd = open(path, O_RDONLY);
+            if (fd < 0)
+            {
+                ALOGE("init_rfkill : open(%s) failed: %s (%d)\n", \
+                     path, strerror(errno), errno);
+                return -1;
+            }
+
+            sz = read(fd, &buf, sizeof(buf));
+            close(fd);
+
+            if (sz >= 9 && memcmp(buf, "bluetooth", 9) == 0)
+            {
+                rfkill_id = id;
+                break;
+            }
+
         }
+
     }
 
     asprintf(&rfkill_state_path, "/sys/class/rfkill/rfkill%d/state", rfkill_id);
