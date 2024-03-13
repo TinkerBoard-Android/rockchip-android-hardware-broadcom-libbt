@@ -528,7 +528,7 @@ static uint8_t hw_config_findpatch(char *p_chip_id_str)
                 {
                     char prop_value[100];
                     property_get("ro.target.product", prop_value, "default");
-                    if(strcmp(prop_value,"vehicle")==0 || (strcmp(prop_value,"car")==0))
+                    if((strcmp(prop_value,"car") == 0))
                     {
                         if(strstr(dp->d_name, "BCM4359C0")!=NULL)
                             strcpy(dp->d_name,"BCM4359C0-CYW.hcd");
@@ -1340,6 +1340,10 @@ uint8_t hw_lpm_enable(uint8_t turn_on)
 
         if (turn_on)
         {
+            char prop_value[100];
+            property_get("ro.target.product", prop_value, "default");
+            if((strcmp(prop_value,"car") == 0))
+                lpm_param.sleep_mode = 0;
             memcpy(p, &lpm_param, LPM_CMD_PARAM_SIZE);
             upio_set(UPIO_LPM_MODE, UPIO_ASSERT, 0);
         }
