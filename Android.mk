@@ -51,7 +51,8 @@ endif
 
 LOCAL_SHARED_LIBRARIES := \
         libcutils \
-        liblog
+        liblog \
+        librkwifi-ctrl
 
 LOCAL_MODULE := libbt-vendor
 LOCAL_LICENSE_KINDS := SPDX-license-identifier-Apache-2.0

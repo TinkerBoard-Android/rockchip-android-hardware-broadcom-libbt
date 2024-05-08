@@ -54,6 +54,8 @@
 **  Constants & Macros
 ******************************************************************************/
 
+extern int check_wifi_chip_type_string(char *type);
+static char wifi_type[64] = {0};
 #ifndef BTHW_DBG
 #define BTHW_DBG FALSE
 #endif
@@ -526,17 +528,18 @@ static uint8_t hw_config_findpatch(char *p_chip_id_str)
                           FW_PATCHFILE_EXTENSION_LEN) \
                      ) == 0))
                 {
-                    char prop_value[100];
-                    property_get("ro.target.product", prop_value, "default");
-                    if((strcmp(prop_value,"car") == 0))
+                    // @Rockchip car fix
+                    if (wifi_type[0] == 0)
+                        check_wifi_chip_type_string(wifi_type);
+                    if (0 == strncmp(wifi_type, "CYW", 3))
                     {
-                        if(strstr(dp->d_name, "BCM4359C0")!=NULL)
+                        if(strstr(dp->d_name, "BCM4359C0") != NULL)
                             strcpy(dp->d_name,"BCM4359C0-CYW.hcd");
                     } else {
                         if(strstr(dp->d_name, "CYW")!=NULL)
                             strcpy(dp->d_name,"BCM4359C0.hcd");
                     }
-
+                    // @end
                     ALOGI("Found patchfile: %s/%s", \
                         fw_patchfile_path, dp->d_name);
 
@@ -1340,10 +1343,12 @@ uint8_t hw_lpm_enable(uint8_t turn_on)
 
         if (turn_on)
         {
-            char prop_value[100];
-            property_get("ro.target.product", prop_value, "default");
-            if((strcmp(prop_value,"car") == 0))
+            // @Rockchip car fix
+            if (wifi_type[0] == 0)
+                check_wifi_chip_type_string(wifi_type);
+            if (0 == strncmp(wifi_type, "CYW", 3))
                 lpm_param.sleep_mode = 0;
+	    // @end
             memcpy(p, &lpm_param, LPM_CMD_PARAM_SIZE);
             upio_set(UPIO_LPM_MODE, UPIO_ASSERT, 0);
         }
