@@ -53,6 +53,9 @@
 
 #define VND_PORT_NAME_MAXLEN    256
 
+#define VENDOR_PROTNAME_PROC_NODE "/proc/bluetooth/btport"
+#define DTS_PORT_NAME_MAXLEN    64
+
 /******************************************************************************
 **  Local type definitions
 ******************************************************************************/
@@ -183,6 +186,32 @@ void userial_vendor_init(void)
             BLUETOOTH_UART_DEVICE_PORT);
 }
 
+void get_portname_from_proc(void)
+{
+    int fd = -1;
+    char buf[DTS_PORT_NAME_MAXLEN] = {0};
+    int len = 0;
+
+    fd = open(VENDOR_PROTNAME_PROC_NODE, O_RDONLY);
+    if (fd < 0)
+    {
+        ALOGE("get_portname_from_proc : open(%s)  failed: %s (%d)",
+                VENDOR_PROTNAME_PROC_NODE, strerror(errno), errno);
+        return;
+    }
+    len = read(fd, &buf, DTS_PORT_NAME_MAXLEN);
+    if(len > 0 && buf[0] != 0x00)
+    {
+        ALOGI("get bt port name form proc:%s", buf);
+        strncpy(vnd_userial.port_name, buf, VND_PORT_NAME_MAXLEN-1);
+    }
+    else{
+        ALOGE("get bt port name from proc err ");
+    }
+    close(fd);
+}
+
+
 /*******************************************************************************
 **
 ** Function        userial_vendor_open
@@ -241,6 +270,8 @@ int userial_vendor_open(tUSERIAL_CFG *p_cfg)
         ALOGE("userial vendor open: unsupported stop bits");
         return -1;
     }
+
+    get_portname_from_proc();//if get prot name from proc ,use it
 
     ALOGI("userial vendor open: opening %s", vnd_userial.port_name);
 
